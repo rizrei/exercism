@@ -9,9 +9,10 @@ defmodule Hamming do
   """
   @spec hamming_distance(strand1 :: [char()], strand2 :: [char()]) ::
           {:ok, non_neg_integer()} | {:error, String.t()}
-  def hamming_distance(s1, s2) when length(s1) == length(s2) do
-    {:ok, Enum.zip_reduce(s1, s2, 0, &(&3 + ((&1 != &2 && 1) || 0)))}
-  end
+  def hamming_distance(s1, s2), do: do_hamming_distance(s1, s2, 0)
 
-  def hamming_distance(_, _), do: {:error, "strands must be of equal length"}
+  defp do_hamming_distance([], [], acc), do: {:ok, acc}
+  defp do_hamming_distance([c | s1], [c | s2], acc), do: do_hamming_distance(s1, s2, acc)
+  defp do_hamming_distance([_ | s1], [_ | s2], acc), do: do_hamming_distance(s1, s2, acc + 1)
+  defp do_hamming_distance(_, _, _), do: {:error, "strands must be of equal length"}
 end
