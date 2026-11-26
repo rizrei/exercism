@@ -1,21 +1,16 @@
 defmodule PigLatin do
-  @moduledoc """
+  @doc """
   Given a `phrase`, translate it a word at a time to Pig Latin.
   """
 
-  @vowels ~w[a e i o u]
+  @vowels ~c"aeiou"
 
-  @spec translate(String.t()) :: String.t()
-  def translate(phrase) do
-    phrase |> String.split(" ") |> Enum.map_join(" ", &pigify/1)
-  end
+  @spec translate(phrase :: String.t()) :: String.t()
+  def translate(phrase), do: phrase |> String.split() |> Enum.map_join(" ", &pigify/1)
 
-  def pigify(string) do
-    string |> String.codepoints() |> do_pigify() |> Enum.join() |> Kernel.<>("ay")
-  end
-
-  defp do_pigify([c | _] = word) when c in @vowels, do: word
-  defp do_pigify([c1, c2 | _] = word) when c1 in ~w[x y] and c2 not in @vowels, do: word
-  defp do_pigify([c1, c2 | tail]) when c1 == "q" and c2 == "u", do: tail ++ [c1, c2]
-  defp do_pigify([c | tail]), do: do_pigify(tail ++ [c])
+  defp pigify(<<c, _::binary>> = word) when c in @vowels, do: word <> "ay"
+  defp pigify(<<?x, c, _::binary>> = word) when c not in @vowels, do: word <> "ay"
+  defp pigify(<<?y, c, _::binary>> = word) when c not in @vowels, do: word <> "ay"
+  defp pigify(<<?q, ?u, t::binary>>), do: pigify(t <> "qu")
+  defp pigify(<<h, t::binary>>), do: pigify(t <> <<h>>)
 end
