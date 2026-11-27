@@ -3,10 +3,21 @@ defmodule Acronym do
   Generate an acronym from a string.
   "This is a string" => "TIAS"
   """
-  @spec abbreviate(String.t()) :: String.t()
-  def abbreviate(string) do
-    string |> String.split([" ", "-", "_"], trim: true) |> Enum.map_join("", &upcase_first/1)
-  end
 
-  defp upcase_first(str), do: str |> String.at(0) |> String.capitalize()
+  @separators ~c" -_"
+
+  @spec abbreviate(String.t()) :: String.t()
+  def abbreviate(string), do: abbreviate(string, [])
+
+  defp abbreviate("", acc), do: acc |> Enum.reverse() |> List.to_string()
+  defp abbreviate(<<h, t::binary>>, []) when h in ?A..?Z, do: abbreviate(t, [h])
+  defp abbreviate(<<h, t::binary>>, []) when h in ?a..?z, do: abbreviate(t, [h - 32])
+
+  defp abbreviate(<<s, c, t::binary>>, acc) when s in @separators and c in ?A..?Z,
+    do: abbreviate(t, [c | acc])
+
+  defp abbreviate(<<s, c, t::binary>>, acc) when s in @separators and c in ?a..?z,
+    do: abbreviate(t, [c - 32 | acc])
+
+  defp abbreviate(<<_, t::binary>>, acc), do: abbreviate(t, acc)
 end
