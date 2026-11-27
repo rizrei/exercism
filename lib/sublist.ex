@@ -4,15 +4,13 @@ defmodule Sublist do
   and if not whether it is equal or unequal to the second list.
   """
   @spec compare([pos_integer], [pos_integer]) :: :equal | :unequal | :sublist | :superlist
-  def compare(l, l), do: :equal
-  def compare(l1, l2) when length(l1) == length(l2), do: :unequal
-
-  def compare(l1, l2) when length(l1) < length(l2) do
-    if sublist?(l1, l2), do: :sublist, else: :unequal
-  end
-
-  def compare(l1, l2) when length(l1) > length(l2) do
-    if sublist?(l2, l1), do: :superlist, else: :unequal
+  def compare(l1, l2) do
+    cond do
+      l1 == l2 -> :equal
+      sublist?(l1, l2) -> :sublist
+      sublist?(l2, l1) -> :superlist
+      true -> :unequal
+    end
   end
 
   defp sublist?([], _), do: true
