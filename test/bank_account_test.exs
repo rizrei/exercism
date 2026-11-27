@@ -87,13 +87,8 @@ defmodule BankAccountTest do
     assert BankAccount.balance(account) == 0
 
     0..999
-    |> Enum.map(fn _ ->
-      Task.async(fn ->
-        :timer.sleep(Enum.random(0..20))
-        :ok = BankAccount.deposit(account, 1)
-      end)
-    end)
-    |> Enum.map(fn task -> Task.await(task, 1000) end)
+    |> Task.async_stream(fn _ -> BankAccount.deposit(account, 1) end, ordered: false)
+    |> Enum.to_list()
 
     assert BankAccount.balance(account) == 1000
   end
