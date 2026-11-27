@@ -3,10 +3,6 @@ test_fun = fn m, f, args -> Enum.each(1..10_000, fn _ -> apply(m, f, args) end) 
 
 tests = %{
     "Username.V1" => fn input -> test_fun.(Username, :sanitize, input) end,
-    "Username.V2" => fn input -> test_fun.(Username.V2, :sanitize, input) end,
-    "Username.V3" => fn input -> test_fun.(Username.V3, :sanitize, input) end,
-    "Username.V4" => fn input -> test_fun.(Username.V4, :sanitize, input) end,
-    "Username.V5" => fn input -> test_fun.(Username.V5, :sanitize, input) end,
 }
 
 inputs = %{
@@ -17,9 +13,8 @@ inputs = %{
 Benchee.run(
   tests,
   warmup: 1,
-  time: 5,
+  time: 2,
   memory_time: 2,
   reduction_time: 2,
-  formatters: [{Benchee.Formatters.Console, extended_statistics: true}],
   inputs: inputs
 )
