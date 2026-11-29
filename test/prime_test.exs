@@ -17,7 +17,6 @@ defmodule PrimeTest do
     assert Prime.nth(100) == 541
   end
 
-  @tag :slow
   test "big prime" do
     assert Prime.nth(10_001) == 104_743
   end

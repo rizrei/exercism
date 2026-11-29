@@ -1,5 +1,6 @@
 defmodule AtbashTest do
   use ExUnit.Case, async: true
+  doctest Atbash
 
   describe "encode" do
     test "yes" do
