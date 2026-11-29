@@ -28,8 +28,8 @@ defmodule Change do
 
   defp change_for(target, acc, coins) do
     coins
-    |> Enum.filter(&acc[target - &1])
-    |> Enum.map(&[&1 | acc[target - &1]])
+    |> Enum.filter(&Map.get(acc, target - &1))
+    |> Enum.map(&[&1 | Map.get(acc, target - &1)])
     |> Enum.min_by(&length/1, fn -> nil end)
     |> then(&Map.put(acc, target, &1))
   end
