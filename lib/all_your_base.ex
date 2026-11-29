@@ -4,6 +4,8 @@ defmodule AllYourBase do
   or returns an error tuple if either of the bases are less than 2
   """
 
+  defguard is_digit(digit, base) when digit in 0..(base - 1)//1
+
   @errors %{
     invalid_digits: "all digits must be >= 0 and < input base",
     invalid_input_base: "input base must be >= 2",
@@ -29,7 +31,7 @@ defmodule AllYourBase do
 
   defp to_decimal(_digits, _base, _acc \\ 0)
   defp to_decimal([], _, acc), do: {:ok, acc}
-  defp to_decimal([h | t], b, acc) when h in 0..(b - 1)//1, do: to_decimal(t, b, acc * b + h)
+  defp to_decimal([h | t], b, acc) when is_digit(h, b), do: to_decimal(t, b, acc * b + h)
   defp to_decimal(_, _, _), do: {:error, @errors.invalid_digits}
 
   defp from_decimal(_number, _base, _acc \\ [])
