@@ -13,9 +13,8 @@ defmodule StateOfTicTacToe do
   def game_state(board) do
     with {:ok, list} <- to_list(board),
          :ok <- validate_win(list),
-         :ok <- validate_turn_order(list),
-         state <- state(list) do
-      {:ok, state}
+         :ok <- validate_turn_order(list) do
+      {:ok, state(list)}
     end
   end
 
