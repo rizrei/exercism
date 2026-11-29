@@ -14,10 +14,10 @@ defmodule Triangle do
   """
   @spec kind(number(), number(), number()) :: {:ok, kind()} | {:error, String.t()}
   def kind(a, b, c) when not is_positive_sides(a, b, c),
-    do: {:error, @errors[:negative_side_length]}
+    do: {:error, @errors.negative_side_length}
 
   def kind(a, b, c) when not is_valid_triangle(a, b, c),
-    do: {:error, @errors[:triangle_inequality]}
+    do: {:error, @errors.triangle_inequality}
 
   def kind(a, a, a), do: {:ok, :equilateral}
   def kind(a, a, _), do: {:ok, :isosceles}

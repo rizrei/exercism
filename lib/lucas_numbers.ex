@@ -9,13 +9,10 @@ defmodule LucasNumbers do
   def generate(2), do: [2, 1]
 
   def generate(count) when is_integer(count) and count > 2 do
-    sequence =
-      {2, 1}
-      |> Stream.iterate(fn {a, b} -> {b, a + b} end)
-      |> Stream.map(&elem(&1, 1))
-      |> Enum.take(count - 1)
-
-    [2 | sequence]
+    {2, 1}
+    |> Stream.iterate(fn {a, b} -> {b, a + b} end)
+    |> Stream.map(&elem(&1, 0))
+    |> Enum.take(count)
   end
 
   def generate(_), do: raise(ArgumentError, "count must be specified as an integer >= 1")
