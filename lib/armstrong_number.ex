@@ -7,9 +7,6 @@ defmodule ArmstrongNumber do
   def valid?(number) do
     digits = Integer.digits(number)
     digits_count = Enum.count(digits)
-
-    digits
-    |> Enum.reduce(0, fn n, acc -> acc + n ** digits_count end)
-    |> then(&(&1 == number))
+    number == Enum.reduce(digits, 0, fn n, acc -> acc + n ** digits_count end)
   end
 end

@@ -1,38 +1,42 @@
 defmodule GameOfLife do
-  @doc """
-  Apply the rules of Conway's Game of Life to a grid of cells
+  @moduledoc """
+  Conway's Game of Life on a finite grid. Cells outside the grid are dead.
+  Input is a rectangular matrix of 0 (dead) and 1 (alive).
   """
 
-  @type matrix() :: [[0 | 1]]
-  @type cell() :: {non_neg_integer(), non_neg_integer()}
+  @type matrix :: [[0 | 1]]
 
   @spec tick(matrix()) :: matrix()
-  def tick(matrix) do
-    alive_cells = alive_cells(matrix)
+  def tick([]), do: []
 
-    for {row, x} <- Enum.with_index(matrix) do
-      for {value, y} <- Enum.with_index(row) do
-        case {value, alive_neighbours_count({x, y}, alive_cells)} do
-          {1, 3} -> 1
-          {1, 2} -> 1
-          {0, 3} -> 1
-          _ -> 0
-        end
-      end
-    end
+  def tick([first_row | _] = matrix) do
+    dead_row = List.duplicate(0, length(first_row))
+
+    [dead_row | matrix]
+    |> Enum.concat([dead_row])
+    |> Enum.chunk_every(3, 1, :discard)
+    |> Enum.map(&next_3row/1)
   end
 
-  defp alive_cells(matrix) do
-    for {row, x} <- Enum.with_index(matrix),
-        {1, y} <- Enum.with_index(row),
-        into: MapSet.new() do
-      {x, y}
-    end
+  defp next_3row([[a | above], [r | row], [b | below]]) do
+    next_3row([above, row, below], 0, a + r + b, r)
   end
 
-  defp alive_neighbours_count({x, y}, alive_cells) do
-    for dx <- -1..1, dy <- -1..1, not (dx == 0 and dy == 0), reduce: 0 do
-      acc -> if MapSet.member?(alive_cells, {x + dx, y + dy}), do: acc + 1, else: acc
-    end
+  defp next_3row([[], [], []], left_sum, own_sum, cell) do
+    [next_state(cell, left_sum + own_sum - cell)]
   end
+
+  defp next_3row([[a | above], [r | row], [b | below]], left_sum, own_sum, cell) do
+    right_sum = a + r + b
+    alive_neighbors_count = left_sum + own_sum - cell + right_sum
+
+    [
+      next_state(cell, alive_neighbors_count)
+      | next_3row([above, row, below], own_sum, right_sum, r)
+    ]
+  end
+
+  defp next_state(_cell, 3), do: 1
+  defp next_state(1, 2), do: 1
+  defp next_state(_cell, _alive_neighbors_count), do: 0
 end
