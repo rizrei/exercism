@@ -1,6 +1,7 @@
-# credo:disable-for-this-file
-
 defmodule DNA do
+  @type nucleotide() :: ?A | ?C | ?G | ?T | ?\s
+  @type nucleotide_code() :: 0 | 1 | 2 | 4 | 8
+
   @nucleic_acids %{
     ?\s => 0,
     ?A => 1,
@@ -11,23 +12,18 @@ defmodule DNA do
 
   @codes Map.new(@nucleic_acids, fn {k, v} -> {v, k} end)
 
+  @spec encode_nucleotide(nucleotide()) :: nucleotide_code()
   def encode_nucleotide(nucleotide), do: Map.get(@nucleic_acids, nucleotide)
 
+  @spec decode_nucleotide(nucleotide_code()) :: nucleotide()
   def decode_nucleotide(code), do: Map.get(@codes, code)
 
-  def encode(dna), do: do_encode(dna, <<>>)
+  @spec encode([nucleotide()]) :: bitstring()
+  def encode(dna), do: do_encode(dna, "")
 
   defp do_encode([], acc), do: acc
+  defp do_encode([h | t], acc), do: do_encode(t, <<acc::bitstring, encode_nucleotide(h)::4>>)
 
-  defp do_encode([head | tail], acc) do
-    do_encode(tail, <<acc::bitstring, encode_nucleotide(head)::4>>)
-  end
-
-  def decode(dna), do: do_decode(dna, [])
-
-  defp do_decode(<<>>, acc), do: Enum.reverse(acc)
-
-  defp do_decode(<<value::4, rest::bitstring>>, acc) do
-    do_decode(rest, [decode_nucleotide(value) | acc])
-  end
+  @spec decode(bitstring()) :: [nucleotide()]
+  def decode(dna), do: for(<<code::4 <- dna>>, do: decode_nucleotide(code))
 end
