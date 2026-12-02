@@ -23,7 +23,6 @@ defmodule FileSniffer do
     file_binary |> type_from_binary() |> do_verify(type_from_extension)
   end
 
-  defp do_verify(nil, nil), do: {:error, "Warning, file format and file extension do not match."}
-  defp do_verify(type, type), do: {:ok, type}
+  defp do_verify(type, type) when type != nil, do: {:ok, type}
   defp do_verify(_, _), do: {:error, "Warning, file format and file extension do not match."}
 end

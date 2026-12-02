@@ -11,7 +11,7 @@ defmodule IsbnVerifier do
       false
 
   """
-  @spec isbn?(String.t()) :: boolean
+  @spec isbn?(String.t()) :: boolean()
   def isbn?(isbn), do: do_isbn?(isbn, 10, 0)
 
   def do_isbn?(<<c, rest::binary>>, n, sum) when c in ?0..?9,
