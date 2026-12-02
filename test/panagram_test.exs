@@ -1,6 +1,8 @@
 defmodule PangramTest do
   use ExUnit.Case, async: true
 
+  doctest Pangram
+
   test "empty sentence" do
     refute Pangram.pangram?("")
   end

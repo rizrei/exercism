@@ -1,23 +1,34 @@
 defmodule Pangram do
-  @moduledoc """
+  import Bitwise, only: [|||: 2, <<<: 2]
+
+  @alphabet_mask (1 <<< 26) - 1
+
+  @doc """
   Determines if a word or sentence is a pangram.
   A pangram is a sentence using every letter of the alphabet at least once.
 
   Returns a boolean.
 
-    ## Examples
+  ## Examples
 
       iex> Pangram.pangram?("the quick brown fox jumps over the lazy dog")
       true
 
   """
 
-  @alphabet ?a..?z |> Enum.map(&<<&1>>)
-
   @spec pangram?(String.t()) :: boolean()
-  def pangram?(sentence) do
-    sentence_graphemes = sentence |> String.downcase() |> String.graphemes()
+  def pangram?(sentence), do: do_pangram?(sentence, 0)
 
-    @alphabet |> Kernel.--(sentence_graphemes) |> Enum.empty?()
+  defp do_pangram?(_, @alphabet_mask), do: true
+  defp do_pangram?("", _), do: false
+
+  defp do_pangram?(<<c, t::binary>>, mask) when c in ?a..?z do
+    do_pangram?(t, mask ||| 1 <<< (c - ?a))
   end
+
+  defp do_pangram?(<<c, t::binary>>, mask) when c in ?A..?Z do
+    do_pangram?(t, mask ||| 1 <<< (c - ?A))
+  end
+
+  defp do_pangram?(<<_, t::binary>>, mask), do: do_pangram?(t, mask)
 end
