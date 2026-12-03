@@ -1,55 +1,57 @@
 defmodule AffineCipher do
-  @typedoc """
-  A type for the encryption key
-  """
   @type key() :: %{a: integer(), b: integer()}
 
   @m 26
 
-  @doc """
-  Encode an encrypted message using a key
-  """
+  @mmi (for a <- 1..(@m - 1), Integer.gcd(a, @m) == 1, into: %{} do
+          {a, Enum.find(1..(@m - 1), &(rem(a * &1, @m) == 1))}
+        end)
 
   @spec encode(key(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
   def encode(%{a: a, b: b}, message) do
-    if coprime?(a, @m) do
-      message
-      |> String.downcase()
-      |> String.to_charlist()
-      |> Enum.filter(&(&1 in ?a..?z or &1 in ?0..?9))
-      |> Enum.map(fn
-        char when char in ?0..?9 -> char
-        char -> Integer.mod(a * (char - ?a) + b, @m) + ?a
-      end)
-      |> Enum.chunk_every(5)
-      |> Enum.map_join(" ", &to_string/1)
-      |> then(&{:ok, &1})
+    a = Integer.mod(a, @m)
+
+    if is_map_key(@mmi, a) do
+      {:ok, do_encode(message, <<>>, 0, a, Integer.mod(b, @m))}
     else
       {:error, "a and m must be coprime."}
     end
   end
 
-  @doc """
-  Decode an encrypted message using a key
-  """
+  defp do_encode(<<>>, acc, _n, _a, _b), do: acc
+
+  defp do_encode(<<c, rest::binary>>, acc, n, a, b) when c in ?a..?z,
+    do: put(rest, acc, n, ?a + rem(a * (c - ?a) + b, @m), a, b)
+
+  defp do_encode(<<c, rest::binary>>, acc, n, a, b) when c in ?A..?Z,
+    do: put(rest, acc, n, ?a + rem(a * (c - ?A) + b, @m), a, b)
+
+  defp do_encode(<<c, rest::binary>>, acc, n, a, b) when c in ?0..?9,
+    do: put(rest, acc, n, c, a, b)
+
+  defp do_encode(<<_, rest::binary>>, acc, n, a, b), do: do_encode(rest, acc, n, a, b)
+
+  defp put(rest, acc, 5, ch, a, b), do: do_encode(rest, <<acc::binary, ?\s, ch>>, 1, a, b)
+  defp put(rest, acc, n, ch, a, b), do: do_encode(rest, <<acc::binary, ch>>, n + 1, a, b)
+
   @spec decode(key(), String.t()) :: {:ok, String.t()} | {:error, String.t()}
   def decode(%{a: a, b: b}, encrypted) do
-    if coprime?(a, @m) do
-      mmi = Enum.find(1..(@m - 1), &(Integer.mod(a * &1, @m) == 1))
-
-      encrypted
-      |> String.to_charlist()
-      |> Enum.reject(&(&1 == ?\s))
-      |> Enum.map(fn
-        char when char in ?0..?9 -> char
-        char -> Integer.mod(mmi * (char - ?a - b), @m) + ?a
-      end)
-      |> to_string()
-      |> then(&{:ok, &1})
-    else
-      {:error, "a and m must be coprime."}
+    case Map.fetch(@mmi, Integer.mod(a, @m)) do
+      {:ok, mmi} -> {:ok, do_decode(encrypted, <<>>, mmi, Integer.mod(-b, @m))}
+      :error -> {:error, "a and m must be coprime."}
     end
   end
 
-  defp coprime?(v1, v2), do: Integer.gcd(v1, v2) == 1
+  defp do_decode(<<>>, acc, _mmi, _nb), do: acc
+
+  defp do_decode(<<c, rest::binary>>, acc, mmi, nb) when c in ?a..?z,
+    do: do_decode(rest, <<acc::binary, ?a + rem(mmi * (c - ?a + nb), @m)>>, mmi, nb)
+
+  defp do_decode(<<c, rest::binary>>, acc, mmi, nb) when c in ?A..?Z,
+    do: do_decode(rest, <<acc::binary, ?a + rem(mmi * (c - ?A + nb), @m)>>, mmi, nb)
+
+  defp do_decode(<<c, rest::binary>>, acc, mmi, nb) when c in ?0..?9,
+    do: do_decode(rest, <<acc::binary, c>>, mmi, nb)
+
+  defp do_decode(<<_, rest::binary>>, acc, mmi, nb), do: do_decode(rest, acc, mmi, nb)
 end
