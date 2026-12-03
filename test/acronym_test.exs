@@ -1,6 +1,8 @@
 defmodule AcronymTest do
   use ExUnit.Case, async: true
 
+  doctest Acronym
+
   test "it produces acronyms from title case" do
     assert Acronym.abbreviate("Portable Networks Graphic") === "PNG"
   end

@@ -1,23 +1,27 @@
 defmodule Acronym do
-  @moduledoc """
-  Generate an acronym from a string.
-  "This is a string" => "TIAS"
-  """
-
   @separators ~c" -_"
 
+  @doc """
+  Generate an acronym from a string.
+
+  ## Examples
+      iex> Acronym.abbreviate("This is a string")
+      iex> "TIAS"
+  """
+
   @spec abbreviate(String.t()) :: String.t()
-  def abbreviate(string), do: abbreviate(string, [])
+  def abbreviate(string), do: abbreviate(string, true, "")
 
-  defp abbreviate("", acc), do: acc |> Enum.reverse() |> List.to_string()
-  defp abbreviate(<<h, t::binary>>, []) when h in ?A..?Z, do: abbreviate(t, [h])
-  defp abbreviate(<<h, t::binary>>, []) when h in ?a..?z, do: abbreviate(t, [h - 32])
+  defp abbreviate("", _, acc), do: acc
 
-  defp abbreviate(<<s, c, t::binary>>, acc) when s in @separators and c in ?A..?Z,
-    do: abbreviate(t, [c | acc])
+  defp abbreviate(<<char, rest::binary>>, _, acc) when char in @separators,
+    do: abbreviate(rest, true, acc)
 
-  defp abbreviate(<<s, c, t::binary>>, acc) when s in @separators and c in ?a..?z,
-    do: abbreviate(t, [c - 32 | acc])
+  defp abbreviate(<<char, rest::binary>>, true, acc) when char in ?A..?Z,
+    do: abbreviate(rest, false, <<acc::binary, char>>)
 
-  defp abbreviate(<<_, t::binary>>, acc), do: abbreviate(t, acc)
+  defp abbreviate(<<char, rest::binary>>, true, acc) when char in ?a..?z,
+    do: abbreviate(rest, false, <<acc::binary, char - 32>>)
+
+  defp abbreviate(<<_, rest::binary>>, collect?, acc), do: abbreviate(rest, collect?, acc)
 end

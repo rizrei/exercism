@@ -23,12 +23,12 @@ defmodule BinarySearch do
   defp do_search(_numbers, _key, low, high) when low > high, do: :not_found
 
   defp do_search(numbers, key, low, high) do
-    middle = div(low + high, 2)
+    mid = div(low + high, 2)
 
-    case elem(numbers, middle) do
-      ^key -> {:ok, middle}
-      element when key > element -> do_search(numbers, key, middle + 1, high)
-      element when key < element -> do_search(numbers, key, low, middle - 1)
+    case elem(numbers, mid) do
+      value when value < key -> do_search(numbers, key, mid + 1, high)
+      value when value > key -> do_search(numbers, key, low, mid - 1)
+      _equal -> {:ok, mid}
     end
   end
 end
