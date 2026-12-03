@@ -10,7 +10,7 @@ Benchee.run(
   inputs: %{
     # "Small" => ["055 444 285"],
     # "Medium" => ["1 2345 6789 1234 5678 9013"],
-    "Bigger" => ["The quick brown fox jumps over the lazy dog.", 13],
+    "Bigger" => ["The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.The quick brown fox jumps over the lazy dog.", 13],
     # "Bigger" => [10_000, [0, 2, 3, 5, 7, 11]],
   }
 )

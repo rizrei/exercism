@@ -1,5 +1,6 @@
 defmodule RotationalCipherTest do
   use ExUnit.Case, async: true
+  doctest RotationalCipher
 
   test "rotate a by 1" do
     plaintext = "a"
