@@ -9,8 +9,9 @@ defmodule Strain do
 
   Do not use `Enum.filter`.
   """
-  @spec keep([any()], (any() -> boolean())) :: list(any)
-  def keep(list, fun), do: for(elem <- list, fun.(elem), do: elem)
+
+  @spec keep([any()], (any() -> boolean())) :: [any()]
+  def keep(list, fun), do: filter(list, fun)
 
   @doc """
   Given a `list` of items and a function `fun`, return the list of items where
@@ -19,5 +20,13 @@ defmodule Strain do
   Do not use `Enum.reject`.
   """
   @spec discard([any()], (any() -> boolean())) :: list(any)
-  def discard(list, fun), do: keep(list, &(not fun.(&1)))
+  def discard(list, fun), do: filter(list, &(not fun.(&1)))
+
+  defp filter(_lisr, _fun, acc \\ [])
+  defp filter([], _, acc), do: Enum.reverse(acc)
+
+  defp filter([h | t], fun, acc) do
+    acc = if fun.(h), do: [h | acc], else: acc
+    filter(t, fun, acc)
+  end
 end
