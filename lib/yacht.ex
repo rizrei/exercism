@@ -1,5 +1,5 @@
 defmodule Yacht do
-  @type category ::
+  @type category() ::
           :ones
           | :twos
           | :threes
@@ -16,7 +16,7 @@ defmodule Yacht do
   @moduledoc """
   Calculate the score of 5 dice using the given category's scoring method.
   """
-  @spec score(category :: category(), dice :: [integer]) :: integer
+  @spec score(category(), [integer()]) :: integer()
 
   def score(category, dices), do: dices |> Enum.sort() |> do_score(category)
 
