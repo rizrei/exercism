@@ -6,13 +6,14 @@ defmodule Anagram do
   @spec match(String.t(), [String.t()]) :: [String.t()]
   def match(base, candidates) do
     base = String.downcase(base)
-    key = sorted(base)
+    base_charlist = String.to_charlist(base)
 
     Enum.filter(candidates, fn candidate ->
-      down = String.downcase(candidate)
-      down != base and sorted(down) == key
+      candidate = String.downcase(candidate)
+      candidate_charlist = String.to_charlist(candidate)
+      candidate != base and anagram?(candidate_charlist, base_charlist)
     end)
   end
 
-  defp sorted(string), do: string |> String.to_charlist() |> Enum.sort()
+  defp anagram?(chars1, chars2), do: length(chars1) == length(chars2) and chars1 -- chars2 == []
 end

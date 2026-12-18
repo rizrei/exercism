@@ -2,25 +2,21 @@ defmodule GottaSnatchEmAllTest do
   use ExUnit.Case, async: true
 
   describe "new_collection/1" do
-    @tag task_id: 1
     test "creates a singleton" do
       assert GottaSnatchEmAll.new_collection("Bleakachu") == MapSet.new(["Bleakachu"])
     end
 
-    @tag task_id: 1
     test "creates another singleton" do
       assert GottaSnatchEmAll.new_collection("Shiny Bleakachu") == MapSet.new(["Shiny Bleakachu"])
     end
   end
 
   describe "add_card/2" do
-    @tag task_id: 2
     test "adds card to an empty collection" do
       empty = MapSet.new()
       assert GottaSnatchEmAll.add_card("Veevee", empty) == {false, MapSet.new(["Veevee"])}
     end
 
-    @tag task_id: 2
     test "adds card to a collection that doesn't have the card" do
       collection = MapSet.new(["Bleakachu"])
 
@@ -28,7 +24,6 @@ defmodule GottaSnatchEmAllTest do
                {false, MapSet.new(["Bleakachu", "Veevee"])}
     end
 
-    @tag task_id: 2
     test "adds card to a collection that already has the card" do
       collection = MapSet.new(["Veevee"])
 
@@ -36,7 +31,6 @@ defmodule GottaSnatchEmAllTest do
                {true, MapSet.new(["Veevee"])}
     end
 
-    @tag task_id: 2
     test "adds card to larger collection that already has the card" do
       collection = MapSet.new(["Bleakachu", "Veevee"])
 
@@ -46,7 +40,6 @@ defmodule GottaSnatchEmAllTest do
   end
 
   describe "trade_card/3" do
-    @tag task_id: 3
     test "trades card to an empty collection" do
       empty = MapSet.new()
 
@@ -54,7 +47,6 @@ defmodule GottaSnatchEmAllTest do
                {false, MapSet.new(["Gyros"])}
     end
 
-    @tag task_id: 3
     test "trades a card I don't have for a card I don't have" do
       collection = MapSet.new(["Bleakachu"])
 
@@ -62,7 +54,6 @@ defmodule GottaSnatchEmAllTest do
                {false, MapSet.new(["Bleakachu", "Gyros"])}
     end
 
-    @tag task_id: 3
     test "trades a card I don't have for a card I have" do
       collection = MapSet.new(["Gyros"])
 
@@ -70,7 +61,6 @@ defmodule GottaSnatchEmAllTest do
                {false, MapSet.new(["Gyros"])}
     end
 
-    @tag task_id: 3
     test "trades a card I have for a card I have" do
       collection = MapSet.new(["Charilord", "Gyros"])
 
@@ -78,7 +68,6 @@ defmodule GottaSnatchEmAllTest do
                {false, MapSet.new(["Gyros"])}
     end
 
-    @tag task_id: 3
     test "trades a card I have for a card I don't have" do
       collection = MapSet.new(["Charilord"])
 
@@ -86,7 +75,6 @@ defmodule GottaSnatchEmAllTest do
                {true, MapSet.new(["Gyros"])}
     end
 
-    @tag task_id: 3
     test "trades a card I have for a card I don't have in a larger collection" do
       collection = MapSet.new(["Charilord", "Bleakachu", "Veevee"])
 
@@ -96,24 +84,20 @@ defmodule GottaSnatchEmAllTest do
   end
 
   describe "remove_duplicates/1" do
-    @tag task_id: 4
     test "removes duplicates from an empty list" do
       assert GottaSnatchEmAll.remove_duplicates([]) == []
     end
 
-    @tag task_id: 4
     test "removes duplicates from a singleton list" do
       list = ["Wigglycream"]
       assert GottaSnatchEmAll.remove_duplicates(list) == list
     end
 
-    @tag task_id: 4
     test "removes duplicates from a list with the same card many times over" do
       list = ["Wigglycream", "Wigglycream", "Wigglycream"]
       assert GottaSnatchEmAll.remove_duplicates(list) == ["Wigglycream"]
     end
 
-    @tag task_id: 4
     test "removes duplicates from a list with many cards" do
       list = [
         "Quarterpie",
@@ -135,7 +119,6 @@ defmodule GottaSnatchEmAllTest do
   end
 
   describe "extra_cards/2" do
-    @tag task_id: 5
     test "counts extra cards of empty collections" do
       a = MapSet.new()
       b = MapSet.new()
@@ -143,7 +126,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.extra_cards(a, b) == 0
     end
 
-    @tag task_id: 5
     test "counts extra cards of singleton vs empty collection" do
       a = MapSet.new(["Shazam"])
       b = MapSet.new()
@@ -151,7 +133,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.extra_cards(a, b) == 1
     end
 
-    @tag task_id: 5
     test "counts extra cards of empty collection vs singleton" do
       a = MapSet.new()
       b = MapSet.new(["Shazam"])
@@ -159,7 +140,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.extra_cards(a, b) == 0
     end
 
-    @tag task_id: 5
     test "counts extra cards of same collection" do
       a = MapSet.new(["Shazam", "Wigglycream"])
       b = MapSet.new(["Shazam", "Wigglycream"])
@@ -167,7 +147,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.extra_cards(a, b) == 0
     end
 
-    @tag task_id: 5
     test "counts extra cards of two different collections" do
       a = MapSet.new(["Shazam", "Cooltentbro", "Wigglycream"])
       b = MapSet.new(["Gyros", "Wigglycream"])
@@ -175,7 +154,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.extra_cards(a, b) == 2
     end
 
-    @tag task_id: 5
     test "counts extra cards of reversed collections" do
       a = MapSet.new(["Gyros", "Wigglycream"])
       b = MapSet.new(["Shazam", "Cooltentbro", "Wigglycream"])
@@ -185,12 +163,10 @@ defmodule GottaSnatchEmAllTest do
   end
 
   describe "boring_cards/1" do
-    @tag task_id: 6
     test "finds boring cards of no collection" do
       assert GottaSnatchEmAll.boring_cards([]) == []
     end
 
-    @tag task_id: 6
     test "finds boring cards of empty collections" do
       a = MapSet.new()
       b = MapSet.new()
@@ -198,7 +174,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.boring_cards([a, b]) == []
     end
 
-    @tag task_id: 6
     test "finds boring cards of singleton and empty collection" do
       a = MapSet.new(["Shazam"])
       b = MapSet.new()
@@ -206,7 +181,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.boring_cards([a, b]) == []
     end
 
-    @tag task_id: 6
     test "finds boring cards of identical collections" do
       a = MapSet.new(["Shazam", "Wigglycream"])
       b = MapSet.new(["Shazam", "Wigglycream"])
@@ -214,7 +188,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.boring_cards([a, b]) == ["Shazam", "Wigglycream"]
     end
 
-    @tag task_id: 6
     test "finds boring cards of collections with no overlap" do
       a = MapSet.new(["Gyros", "Wigglycream", "Veevee"])
       b = MapSet.new(["Bleakachu", "Veevee"])
@@ -223,7 +196,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.boring_cards([a, b, c]) == []
     end
 
-    @tag task_id: 6
     test "finds boring cards of collections with some overlap" do
       a = MapSet.new(["Gyros", "Wigglycream", "Veevee"])
       b = MapSet.new(["Gyros", "Bleakachu", "Veevee"])
@@ -234,19 +206,16 @@ defmodule GottaSnatchEmAllTest do
   end
 
   describe "total_cards/1" do
-    @tag task_id: 7
     test "counts total cards of no collection" do
       assert GottaSnatchEmAll.total_cards([]) == 0
     end
 
-    @tag task_id: 7
     test "counts total cards of single collection input" do
       a = MapSet.new(["Shazam", "Wigglycream"])
 
       assert GottaSnatchEmAll.total_cards([a]) == 2
     end
 
-    @tag task_id: 7
     test "counts total cards of empty collections" do
       a = MapSet.new()
       b = MapSet.new()
@@ -254,7 +223,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.total_cards([a, b]) == 0
     end
 
-    @tag task_id: 7
     test "counts total cards of singleton and empty collection" do
       a = MapSet.new(["Shazam"])
       b = MapSet.new()
@@ -262,7 +230,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.total_cards([a, b]) == 1
     end
 
-    @tag task_id: 7
     test "counts total cards of same collections" do
       a = MapSet.new(["Shazam", "Wigglycream"])
       b = MapSet.new(["Shazam", "Wigglycream"])
@@ -270,7 +237,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.total_cards([a, b]) == 2
     end
 
-    @tag task_id: 7
     test "counts total cards of two collections" do
       a = MapSet.new(["Shazam", "Cooltentbro", "Wigglycream"])
       b = MapSet.new(["Gyros", "Wigglycream"])
@@ -278,7 +244,6 @@ defmodule GottaSnatchEmAllTest do
       assert GottaSnatchEmAll.total_cards([a, b]) == 4
     end
 
-    @tag task_id: 7
     test "counts total cards of three collections" do
       a = MapSet.new(["Gyros", "Wigglycream", "Veevee"])
       b = MapSet.new(["Bleakachu", "Veevee"])
@@ -289,14 +254,12 @@ defmodule GottaSnatchEmAllTest do
   end
 
   describe "split_shiny_cards/1" do
-    @tag task_id: 8
     test "splits shiny cards of empty collection" do
       empty = MapSet.new()
 
       assert GottaSnatchEmAll.split_shiny_cards(empty) == {[], []}
     end
 
-    @tag task_id: 8
     test "splits shiny cards with one normal card" do
       collection = MapSet.new(["Blasturtle"])
 
@@ -304,7 +267,6 @@ defmodule GottaSnatchEmAllTest do
                {[], ["Blasturtle"]}
     end
 
-    @tag task_id: 8
     test "splits shiny cards with one shiny card" do
       collection = MapSet.new(["Shiny Hitmonchuck"])
 
@@ -312,7 +274,6 @@ defmodule GottaSnatchEmAllTest do
                {["Shiny Hitmonchuck"], []}
     end
 
-    @tag task_id: 8
     test "splits shiny cards with many cards" do
       collection =
         MapSet.new([

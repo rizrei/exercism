@@ -18,9 +18,13 @@ defmodule GottaSnatchEmAll do
   @spec trade_card(card(), card(), collection()) :: {boolean(), collection()}
   def trade_card(your_card, their_card, collection) do
     {
-      MapSet.member?(collection, your_card) and not MapSet.member?(collection, their_card),
+      trade_card?(your_card, their_card, collection),
       collection |> MapSet.delete(your_card) |> MapSet.put(their_card)
     }
+  end
+
+  defp trade_card?(your_card, their_card, collection) do
+    MapSet.member?(collection, your_card) and not MapSet.member?(collection, their_card)
   end
 
   @spec remove_duplicates([card()]) :: [card()]
@@ -40,10 +44,7 @@ defmodule GottaSnatchEmAll do
 
   @spec total_cards([collection()]) :: non_neg_integer()
   def total_cards([]), do: 0
-
-  def total_cards(collections) do
-    collections |> Enum.reduce(&MapSet.union/2) |> MapSet.size()
-  end
+  def total_cards(collections), do: collections |> Enum.reduce(&MapSet.union/2) |> MapSet.size()
 
   @spec split_shiny_cards(collection()) :: {[card()], [card()]}
   def split_shiny_cards(collection) do
