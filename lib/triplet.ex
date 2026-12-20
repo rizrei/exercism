@@ -1,4 +1,7 @@
 defmodule Triplet do
+  defguardp is_smallest_side_candidate(a, sum) when rem(sum * (sum - 2 * a), 2 * (sum - a)) == 0
+  defguardp is_pythagorean_triplet(a, b, c) when a < b and b < c and a * a + b * b == c * c
+
   @doc """
   Calculates sum of a given triplet of integers.
   """
@@ -20,14 +23,24 @@ defmodule Triplet do
   @doc """
   Generates a list of pythagorean triplets whose values add up to a given sum.
   """
-  @spec generate(non_neg_integer()) :: [list(non_neg_integer())]
-  def generate(total) do
-    for a <- 1..div(total, 3),
-        rem(total * (total - 2 * a), 2 * (total - a)) == 0,
-        b = div(total * (total - 2 * a), 2 * (total - a)),
-        c = total - a - b,
-        a < b and b < c do
-      [a, b, c]
-    end
+  @spec generate(integer()) :: [[pos_integer()]]
+  def generate(sum) do
+    # Since a < b < c, we need a + (a + 1) + (a + 2) <= sum, i.e. a <= (sum - 3) / 3.
+    max_a = div(sum - 3, 3)
+    do_generate(1, max_a, sum, [])
   end
+
+  defp do_generate(a, max_a, _sum, acc) when a > max_a, do: Enum.reverse(acc)
+
+  # From a + b + c = sum and a² + b² = c² it follows that
+  # b = sum * (sum - 2a) / (2 * (sum - a)).
+  # A triplet exists if b is an integer and the order a < b < c holds.
+  defp do_generate(a, max_a, sum, acc) when is_smallest_side_candidate(a, sum) do
+    b = div(sum * (sum - 2 * a), 2 * (sum - a))
+    c = sum - a - b
+    acc = if is_pythagorean_triplet(a, b, c), do: [[a, b, c] | acc], else: acc
+    do_generate(a + 1, max_a, sum, acc)
+  end
+
+  defp do_generate(a, max_a, sum, acc), do: do_generate(a + 1, max_a, sum, acc)
 end

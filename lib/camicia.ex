@@ -2,10 +2,9 @@ defmodule Camicia do
   @moduledoc """
   Simulation of the Camicia card game (a Beggar-My-Neighbour variant).
   """
-
   @payment %{"J" => 1, "Q" => 2, "K" => 3, "A" => 4}
 
-  @type card :: 1..4 | nil
+  @type card :: 0..4
   @type cards :: non_neg_integer()
   @type tricks :: non_neg_integer()
   @type result :: {:finished | :loop, cards(), tricks()}
@@ -15,7 +14,7 @@ defmodule Camicia do
            opponent: [card()],
            turn: 0 | 1,
            pile: [card()],
-           penalty: non_neg_integer() | nil,
+           penalty: pos_integer() | nil,
            cards: cards(),
            tricks: tricks(),
            seen: %{optional({[card()], [card()], 0 | 1}) => true}
@@ -47,15 +46,15 @@ defmodule Camicia do
     play(%__MODULE__{hand: deck(player_a), opponent: deck(player_b)})
   end
 
-  defp deck(cards), do: Enum.map(cards, &Map.get(@payment, &1))
+  defp deck(cards), do: Enum.map(cards, &Map.get(@payment, &1, 0))
 
   @spec play(t()) :: result()
   defp play(%__MODULE__{hand: [], pile: []} = s), do: {:finished, s.cards, s.tricks}
   defp play(%__MODULE__{opponent: [], pile: []} = s), do: {:finished, s.cards, s.tricks}
-  defp play(%__MODULE__{} = state) when is_loop(state), do: {:loop, state.cards, state.tricks}
+  defp play(%__MODULE__{pile: []} = s) when is_loop(s), do: {:loop, s.cards, s.tricks}
 
-  defp play(%__MODULE__{pile: []} = state) do
-    step(%{state | seen: Map.put(state.seen, {state.hand, state.opponent, state.turn}, true)})
+  defp play(%__MODULE__{pile: []} = s) do
+    step(%{s | seen: Map.put(s.seen, {s.hand, s.opponent, s.turn}, true)})
   end
 
   defp play(s), do: step(s)
@@ -73,8 +72,19 @@ defmodule Camicia do
     })
   end
 
-  defp step(%__MODULE__{hand: [nil | rest], penalty: penalty} = s) when is_integer(penalty) do
-    play(%{s | hand: rest, pile: [nil | s.pile], cards: s.cards + 1, penalty: penalty - 1})
+  defp step(%__MODULE__{hand: [0 | rest], penalty: penalty} = s) when is_integer(penalty) do
+    play(%{s | hand: rest, pile: [0 | s.pile], cards: s.cards + 1, penalty: penalty - 1})
+  end
+
+  defp step(%__MODULE__{hand: [0 | rest], opponent: opponent, penalty: nil} = s) do
+    play(%{
+      s
+      | hand: opponent,
+        opponent: rest,
+        pile: [0 | s.pile],
+        cards: s.cards + 1,
+        turn: 1 - s.turn
+    })
   end
 
   defp step(%__MODULE__{hand: [card | rest], opponent: opponent} = s) do
