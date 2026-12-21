@@ -1,33 +1,26 @@
 defmodule ResistorColorTrio do
-  @resistors %{
-    black: 0,
-    brown: 1,
-    red: 2,
-    orange: 3,
-    yellow: 4,
-    green: 5,
-    blue: 6,
-    violet: 7,
-    grey: 8,
-    white: 9
-  }
-
   @moduledoc """
   Calculate the resistance value in ohms from resistor colors
   """
-  @spec label(colors :: [atom]) :: {number, :ohms | :kiloohms | :megaohms | :gigaohms}
-  def label([color1, color2, color3 | _]) do
-    value =
-      [@resistors[color1], @resistors[color2] | List.duplicate(0, @resistors[color3])]
-      |> Integer.undigits()
 
-    zero_count = value |> Integer.digits() |> Enum.count(&(&1 == 0))
+  @type ohms :: :ohms | :kiloohms | :megaohms | :gigaohms
+  @type color ::
+          :black | :brown | :red | :orange | :yellow | :green | :blue | :violet | :grey | :white
 
-    cond do
-      zero_count >= 9 -> {value |> div(10 ** 9), :gigaohms}
-      zero_count >= 6 -> {value |> div(10 ** 6), :megaohms}
-      zero_count >= 3 -> {value |> div(10 ** 3), :kiloohms}
-      true -> {value, :ohms}
-    end
+  @resistors ~w(black brown red orange yellow green blue violet grey white)a
+             |> Enum.with_index()
+             |> Map.new()
+  @units [gigaohms: 1_000_000_000, megaohms: 1_000_000, kiloohms: 1_000]
+
+  @spec label([color()]) :: {non_neg_integer(), ohms()}
+  def label([first, second, third | _]) do
+    ohms = (value(first) * 10 + value(second)) * 10 ** value(third)
+    {unit, size} = Enum.find(@units, {:ohms, 1}, fn {_, size} -> ohms >= size end)
+    {scale(ohms, size), unit}
   end
+
+  defp value(color), do: Map.fetch!(@resistors, color)
+
+  defp scale(ohms, size) when rem(ohms, size) == 0, do: div(ohms, size)
+  defp scale(ohms, size), do: ohms / size
 end
