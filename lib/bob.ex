@@ -1,21 +1,22 @@
-# credo:disable-for-this-file
-
 defmodule Bob do
-  @spec hey(String.t()) :: String.t()
-  def hey(input) do
-    input = String.trim(input)
+  @moduledoc """
+  Bob is a lackadaisical teenager. In conversation, his responses are very limited.
+  """
 
-    cond do
-      upcase?(input) and question?(input) -> "Calm down, I know what I'm doing!"
-      input == "" -> "Fine. Be that way!"
-      upcase?(input) -> "Whoa, chill out!"
-      question?(input) -> "Sure."
-      true -> "Whatever."
+  @spec hey(String.t()) :: String.t()
+  def hey(input), do: input |> String.trim() |> reply()
+
+  defp reply(""), do: "Fine. Be that way!"
+
+  defp reply(msg) do
+    case {shouting?(msg), question?(msg)} do
+      {true, true} -> "Calm down, I know what I'm doing!"
+      {true, false} -> "Whoa, chill out!"
+      {false, true} -> "Sure."
+      {false, false} -> "Whatever."
     end
   end
 
-  defp upcase?(input),
-    do: String.match?(input, ~r/[[:alpha:]]/ui) and String.upcase(input) == input
-
-  defp question?(input), do: String.ends_with?(input, "?")
+  defp shouting?(msg), do: String.upcase(msg) == msg and String.downcase(msg) != msg
+  defp question?(msg), do: String.ends_with?(msg, "?")
 end

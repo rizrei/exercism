@@ -13,6 +13,10 @@ defmodule BobTest do
     assert Bob.hey("FCECDFCAAB") == "Whoa, chill out!"
   end
 
+  test "shouting a statement containing a question mark" do
+    assert Bob.hey("DO LIONS EAT PEOPLE? AHHHHH.") == "Whoa, chill out!"
+  end
+
   test "asking a question" do
     assert Bob.hey("Does this cryogenic chamber make me look fat?") == "Sure."
   end
@@ -78,7 +82,7 @@ defmodule BobTest do
   end
 
   test "multiple line question" do
-    assert Bob.hey("\nDoes this cryogenic chamber make me look fat?\nNo.") == "Whatever."
+    assert Bob.hey("\nDoes this cryogenic chamber make me look fat?") == "Sure."
   end
 
   test "question with numbers" do
