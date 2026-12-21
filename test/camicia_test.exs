@@ -1,5 +1,6 @@
 defmodule CamiciaTest do
   use ExUnit.Case, async: true
+  doctest Camicia
 
   test "two cards, one trick" do
     player_a = ["2"]
