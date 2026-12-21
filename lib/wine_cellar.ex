@@ -1,7 +1,12 @@
 defmodule WineCellar do
   @moduledoc """
-  WineCellar
+  A wine cellar is a collection of wines, each with a color, year, and country of origin.
   """
+
+  @type color :: :white | :red | :rose
+  @type wine :: {name :: String.t(), year :: integer(), country :: String.t()}
+
+  @spec explain_colors() :: keyword(String.t())
   def explain_colors do
     [
       white: "Fermented without skin contact.",
@@ -10,25 +15,17 @@ defmodule WineCellar do
     ]
   end
 
+  @doc "Returns wines of the given color, optionally filtered by `:year` and `:country`."
+  @spec filter([{color(), wine()}], color(), keyword()) :: [wine()]
   def filter(cellar, color, opts \\ []) do
+    filters = Keyword.validate!(opts, [:year, :country])
+
     cellar
     |> Keyword.get_values(color)
-    |> filter_by_year(Keyword.get(opts, :year))
-    |> filter_by_country(Keyword.get(opts, :country))
+    |> Enum.filter(fn wine -> Enum.all?(filters, &collect?(wine, &1)) end)
   end
 
-  defp filter_by_year(wines, year)
-  defp filter_by_year(wines, nil), do: wines
-  defp filter_by_year([], _year), do: []
-  defp filter_by_year([{_, year, _} = wine | t], year), do: [wine | filter_by_year(t, year)]
-  defp filter_by_year([{_, _, _} | t], year), do: filter_by_year(t, year)
-
-  defp filter_by_country(wines, country)
-  defp filter_by_country(wines, nil), do: wines
-  defp filter_by_country([], _country), do: []
-
-  defp filter_by_country([{_, _, country} = wine | t], country),
-    do: [wine | filter_by_country(t, country)]
-
-  defp filter_by_country([{_, _, _} | t], country), do: filter_by_country(t, country)
+  defp collect?({_name, year, _country}, {:year, year}), do: true
+  defp collect?({_name, _year, country}, {:country, country}), do: true
+  defp collect?(_wine, _filter), do: false
 end

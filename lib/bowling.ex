@@ -27,9 +27,8 @@ defmodule Bowling do
   @spec roll(t(), integer()) :: {:ok, t()} | {:error, String.t()}
   def roll(bowling, roll) do
     with {:ok, frame} <- build_frame(bowling),
-         {:ok, frame} <- Frame.add_roll(frame, roll),
-         score = Score.increase(bowling.score, frame) do
-      {:ok, %{bowling | frame: frame, score: score}}
+         {:ok, frame} <- Frame.add_roll(frame, roll) do
+      {:ok, %{bowling | frame: frame, score: Score.increase(bowling.score, frame)}}
     else
       {:error, error} -> {:error, @errors[error]}
     end

@@ -3,10 +3,11 @@ defmodule Sublist do
   Returns whether the first list is a sublist or a superlist of the second list
   and if not whether it is equal or unequal to the second list.
   """
-  @spec compare([pos_integer], [pos_integer]) :: :equal | :unequal | :sublist | :superlist
+  @spec compare([pos_integer()], [pos_integer()]) :: :equal | :unequal | :sublist | :superlist
+  def compare(list, list), do: :equal
+
   def compare(l1, l2) do
     cond do
-      l1 == l2 -> :equal
       sublist?(l1, l2) -> :sublist
       sublist?(l2, l1) -> :superlist
       true -> :unequal
