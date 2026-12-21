@@ -49,8 +49,9 @@ defmodule Form do
   end
 
   def format_address({street, postal_code, city}) do
-    "~s~n~s ~s"
-    |> :io_lib.format(Enum.map([street, postal_code, city], &String.upcase/1))
-    |> IO.iodata_to_binary()
+    """
+    #{String.upcase(street)}
+    #{String.upcase(postal_code)} #{String.upcase(city)}
+    """
   end
 end

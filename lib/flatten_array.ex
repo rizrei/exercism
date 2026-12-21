@@ -13,10 +13,10 @@ defmodule FlattenArray do
   """
 
   @spec flatten(list()) :: list()
-  def flatten(list), do: do_flatten(list, [])
+  def flatten(list), do: list |> do_flatten([]) |> Enum.reverse()
 
   defp do_flatten([], acc), do: acc
   defp do_flatten([nil | t], acc), do: do_flatten(t, acc)
-  defp do_flatten([h | t], acc) when is_list(h), do: do_flatten(h, do_flatten(t, acc))
-  defp do_flatten([h | t], acc), do: [h | do_flatten(t, acc)]
+  defp do_flatten([h | t], acc) when is_list(h), do: do_flatten(t, do_flatten(h, acc))
+  defp do_flatten([h | t], acc), do: do_flatten(t, [h | acc])
 end
