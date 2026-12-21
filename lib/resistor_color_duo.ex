@@ -1,24 +1,15 @@
 defmodule ResistorColorDuo do
-  @resistors %{
-    black: 0,
-    brown: 1,
-    red: 2,
-    orange: 3,
-    yellow: 4,
-    green: 5,
-    blue: 6,
-    violet: 7,
-    grey: 8,
-    white: 9
-  }
-
   @moduledoc """
   Calculate a resistance value from two colors
   """
-  @spec value(colors :: [atom]) :: integer
-  def value([color1, color2 | _]) do
-    [color1, color2]
-    |> Enum.map(&@resistors[&1])
-    |> Integer.undigits()
-  end
+
+  @type color ::
+          :black | :brown | :red | :orange | :yellow | :green | :blue | :violet | :grey | :white
+
+  @resistors ~w(black brown red orange yellow green blue violet grey white)a
+             |> Enum.with_index()
+             |> Map.new()
+
+  @spec value([color()]) :: non_neg_integer()
+  def value([color1, color2 | _]), do: @resistors[color1] * 10 + @resistors[color2]
 end
