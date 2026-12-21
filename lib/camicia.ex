@@ -6,7 +6,7 @@ defmodule Camicia do
     pile: [],
     cards: 0,
     tricks: 0,
-    penalty: nil,
+    penalty: 0,
     visited: %{}
   ]
 
@@ -14,8 +14,8 @@ defmodule Camicia do
   @type tricks :: non_neg_integer()
   @type result :: {:finished | :loop, cards(), tricks()}
 
-  @typep card :: 0..4 | nil
-  @typep penalty :: non_neg_integer() | nil
+  @typep card :: 0..4
+  @typep penalty :: non_neg_integer()
   @opaque t :: %__MODULE__{
             hand: [card()],
             opponent: [card()],
@@ -67,35 +67,29 @@ defmodule Camicia do
         opponent: [],
         current_player: 1 - s.current_player,
         pile: [],
-        penalty: nil,
+        penalty: 0,
         tricks: s.tricks + 1
     })
   end
 
   # If the penalty is fully paid without interruption, the player who placed the last payment card collects the central pile
   # and places it at the bottom of their deck. That player then starts the next round.
-  defp simulate(%__MODULE__{penalty: 0} = s) do
+  defp simulate(%__MODULE__{hand: [0 | hand], penalty: 1} = s) do
     simulate(%{
       s
-      | hand: s.opponent ++ Enum.reverse(s.pile),
-        opponent: s.hand,
+      | hand: s.opponent ++ Enum.reverse([0 | s.pile]),
+        opponent: hand,
         current_player: 1 - s.current_player,
         pile: [],
-        penalty: nil,
+        penalty: 0,
+        cards: s.cards + 1,
         tricks: s.tricks + 1
     })
   end
 
   # If the player paying a penalty does not reveal a payment card, they keep playing.
-  defp simulate(%__MODULE__{hand: [nil | hand], penalty: penalty} = s) when penalty != nil do
-    simulate(%{
-      s
-      | visited: Map.put(s.visited, {s.hand, s.opponent, s.current_player}, true),
-        hand: hand,
-        pile: [nil | s.pile],
-        cards: s.cards + 1,
-        penalty: penalty - 1
-    })
+  defp simulate(%__MODULE__{hand: [0 | hand], penalty: penalty} = s) when penalty > 1 do
+    simulate(%{s | hand: hand, pile: [0 | s.pile], cards: s.cards + 1, penalty: penalty - 1})
   end
 
   # If there is no ongoing penalty or if the player paying a penalty reveals a payment card, the other player has to play.
@@ -112,5 +106,5 @@ defmodule Camicia do
     })
   end
 
-  defp build_deck(cards), do: Enum.map(cards, &Map.get(@cards, &1))
+  defp build_deck(cards), do: Enum.map(cards, &Map.get(@cards, &1, 0))
 end
