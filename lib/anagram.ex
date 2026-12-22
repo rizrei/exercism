@@ -5,15 +5,14 @@ defmodule Anagram do
 
   @spec match(String.t(), [String.t()]) :: [String.t()]
   def match(base, candidates) do
-    base = String.downcase(base)
-    base_charlist = String.to_charlist(base)
+    base_charlist = to_lower_charlist(base)
 
-    Enum.filter(candidates, fn candidate ->
-      candidate = String.downcase(candidate)
-      candidate_charlist = String.to_charlist(candidate)
-      candidate != base and anagram?(candidate_charlist, base_charlist)
-    end)
+    Enum.filter(candidates, &anagrams?(base_charlist, to_lower_charlist(&1)))
   end
 
-  defp anagram?(chars1, chars2), do: length(chars1) == length(chars2) and chars1 -- chars2 == []
+  defp to_lower_charlist(word), do: word |> String.downcase() |> String.to_charlist()
+
+  defp anagrams?(base, candidate) do
+    candidate != base and length(candidate) == length(base) and candidate -- base == []
+  end
 end

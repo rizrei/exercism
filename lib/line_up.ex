@@ -9,9 +9,13 @@ defmodule LineUp do
     "#{name}, you are the #{number}#{suffix(number)} customer we serve today. Thank you!"
   end
 
-  defp suffix(number), do: do_suffix(rem(number, 10), rem(number, 100))
-  defp do_suffix(1, rem) when rem != 11, do: "st"
-  defp do_suffix(2, rem) when rem != 12, do: "nd"
-  defp do_suffix(3, rem) when rem != 13, do: "rd"
-  defp do_suffix(_, _), do: "th"
+  defp suffix(number) do
+    case {rem(number, 100), rem(number, 10)} do
+      {teen, _} when teen in 11..13 -> "th"
+      {_, 1} -> "st"
+      {_, 2} -> "nd"
+      {_, 3} -> "rd"
+      _ -> "th"
+    end
+  end
 end
