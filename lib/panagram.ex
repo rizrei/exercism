@@ -15,20 +15,13 @@ defmodule Pangram do
       true
 
   """
-
   @spec pangram?(String.t()) :: boolean()
   def pangram?(sentence), do: do_pangram?(sentence, 0)
 
+  @spec do_pangram?(sentence :: String.t(), bitmask :: non_neg_integer()) :: boolean()
   defp do_pangram?(_, @alphabet_mask), do: true
   defp do_pangram?("", _), do: false
-
-  defp do_pangram?(<<c, t::binary>>, mask) when c in ?a..?z do
-    do_pangram?(t, mask ||| 1 <<< (c - ?a))
-  end
-
-  defp do_pangram?(<<c, t::binary>>, mask) when c in ?A..?Z do
-    do_pangram?(t, mask ||| 1 <<< (c - ?A))
-  end
-
-  defp do_pangram?(<<_, t::binary>>, mask), do: do_pangram?(t, mask)
+  defp do_pangram?(<<c, r::binary>>, m) when c in ?a..?z, do: do_pangram?(r, m ||| 1 <<< (c - ?a))
+  defp do_pangram?(<<c, r::binary>>, m) when c in ?A..?Z, do: do_pangram?(r, m ||| 1 <<< (c - ?A))
+  defp do_pangram?(<<_, r::binary>>, m), do: do_pangram?(r, m)
 end

@@ -7,6 +7,7 @@ defmodule Camicia do
     cards: 0,
     tricks: 0,
     penalty: 0,
+    round: nil,
     visited: %{}
   ]
 
@@ -16,6 +17,8 @@ defmodule Camicia do
 
   @typep card :: 0..4
   @typep penalty :: non_neg_integer()
+  @typep round :: {[card()], [card()], 0 | 1}
+
   @opaque t :: %__MODULE__{
             hand: [card()],
             opponent: [card()],
@@ -24,14 +27,14 @@ defmodule Camicia do
             penalty: penalty(),
             cards: cards(),
             tricks: tricks(),
-            visited: %{{[card()], [card()], 0 | 1} => true}
+            round: round() | nil,
+            visited: %{optional(round()) => true}
           }
 
   @cards ~w(J Q K A) |> Enum.with_index(1) |> Map.new()
 
-  defguardp is_visited(s) when is_map_key(s.visited, {s.hand, s.opponent, s.current_player})
   defguardp is_finished(s) when s.pile == [] and s.opponent == []
-  defguardp is_loop(s) when s.pile == [] and is_visited(s)
+  defguardp is_loop(s) when is_map_key(s.visited, s.round)
 
   @doc """
     Simulate a card game between two players.
@@ -52,52 +55,65 @@ defmodule Camicia do
   """
   @spec simulate([String.t()], [String.t()]) :: result()
   def simulate(player_a, player_b) do
-    simulate(%__MODULE__{hand: build_deck(player_a), opponent: build_deck(player_b)})
+    hand = build_deck(player_a)
+    opponent = build_deck(player_b)
+    round = {hand, opponent, 0}
+
+    simulate(%__MODULE__{hand: hand, opponent: opponent, round: round})
   end
 
   defp simulate(%__MODULE__{} = s) when is_finished(s), do: {:finished, s.cards, s.tricks}
   defp simulate(%__MODULE__{} = s) when is_loop(s), do: {:loop, s.cards, s.tricks}
 
-  # If a player runs out of cards and is unable to play a card (either while paying a penalty or when it is their turn),
-  # the other player collects the central pile.
+  # A player runs out of cards and cannot continue.
+  # The opponent collects the central pile.
   defp simulate(%__MODULE__{hand: []} = s) do
+    current_player = 1 - s.current_player
+    new_hand = s.opponent ++ Enum.reverse(s.pile)
+
     simulate(%{
       s
-      | hand: s.opponent ++ Enum.reverse(s.pile),
+      | hand: new_hand,
         opponent: [],
-        current_player: 1 - s.current_player,
+        current_player: current_player,
         pile: [],
         penalty: 0,
-        tricks: s.tricks + 1
+        tricks: s.tricks + 1,
+        round: {new_hand, [], current_player},
+        visited: Map.put(s.visited, s.round, true)
     })
   end
 
-  # If the penalty is fully paid without interruption, the player who placed the last payment card collects the central pile
-  # and places it at the bottom of their deck. That player then starts the next round.
+  # If the penalty is fully paid without interruption,
+  # the player who placed the face card collects the pile.
   defp simulate(%__MODULE__{hand: [0 | hand], penalty: 1} = s) do
+    current_player = 1 - s.current_player
+    new_hand = s.opponent ++ Enum.reverse([0 | s.pile])
+
     simulate(%{
       s
-      | hand: s.opponent ++ Enum.reverse([0 | s.pile]),
+      | hand: new_hand,
         opponent: hand,
-        current_player: 1 - s.current_player,
+        current_player: current_player,
         pile: [],
         penalty: 0,
         cards: s.cards + 1,
-        tricks: s.tricks + 1
+        tricks: s.tricks + 1,
+        round: {new_hand, hand, current_player},
+        visited: Map.put(s.visited, s.round, true)
     })
   end
 
-  # If the player paying a penalty does not reveal a payment card, they keep playing.
+  # The player pays part of the penalty without revealing a face card.
   defp simulate(%__MODULE__{hand: [0 | hand], penalty: penalty} = s) when penalty > 1 do
     simulate(%{s | hand: hand, pile: [0 | s.pile], cards: s.cards + 1, penalty: penalty - 1})
   end
 
-  # If there is no ongoing penalty or if the player paying a penalty reveals a payment card, the other player has to play.
+  # A card is played. The opponent gets the next turn.
   defp simulate(%__MODULE__{hand: [card | hand]} = s) do
     simulate(%{
       s
-      | visited: Map.put(s.visited, {s.hand, s.opponent, s.current_player}, true),
-        hand: s.opponent,
+      | hand: s.opponent,
         opponent: hand,
         pile: [card | s.pile],
         cards: s.cards + 1,
