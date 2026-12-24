@@ -1,36 +1,124 @@
+# defmodule CoinTable do
+#   @moduledoc """
+#   Best known change for every amount from 1 to `max_amount`.
+
+#   The table is mutable: `put/3` updates it in place.
+#   """
+
+#   @enforce_keys [:counts, :last_coin]
+#   defstruct @enforce_keys
+
+#   @opaque t :: %__MODULE__{counts: :atomics.atomics_ref(), last_coin: :atomics.atomics_ref()}
+
+#   @spec new(pos_integer()) :: t()
+#   def new(max_amount) do
+#     %__MODULE__{
+#       # minimum number of coins for each amount, 0 means "unreachable"
+#       counts: :atomics.new(max_amount, signed: false),
+#       # the coin used last to make each amount
+#       last_coin: :atomics.new(max_amount, signed: false)
+#     }
+#   end
+
+#   @spec put(t(), pos_integer(), pos_integer()) :: :ok
+#   def put(%__MODULE__{} = table, amount, coin) when coin <= amount do
+#     previous = count(table, amount - coin)
+
+#     # any integer is less than nil, so an empty cell is always updated
+#     if previous && previous + 1 < count(table, amount) do
+#       :atomics.put(table.counts, amount, previous + 1)
+#       :atomics.put(table.last_coin, amount, coin)
+#     end
+
+#     :ok
+#   end
+
+#   @spec get(t(), pos_integer()) :: {:ok, [pos_integer()]} | :error
+#   def get(%__MODULE__{} = table, amount) do
+#     if count(table, amount), do: {:ok, do_get(table, amount, [])}, else: :error
+#   end
+
+#   defp do_get(_table, 0, coins), do: coins
+
+#   defp do_get(table, amount, coins) do
+#     coin = :atomics.get(table.last_coin, amount)
+#     do_get(table, amount - coin, [coin | coins])
+#   end
+
+#   # amount 0 needs no coins and has no cell
+#   defp count(_table, 0), do: 0
+
+#   defp count(table, amount) do
+#     case :atomics.get(table.counts, amount) do
+#       0 -> nil
+#       count -> count
+#     end
+#   end
+# end
+
+# defmodule Change do
+#   @moduledoc """
+#   Makes change using the smallest possible number of coins.
+#   """
+
+#   @doc """
+#   Returns `{:ok, coins}` with the fewest coins summing to `target`,
+#   or `{:error, "cannot change"}`.
+
+#   `coins` must be sorted in ascending order; the result is then ascending too.
+#   """
+#   @spec generate([pos_integer()], integer()) :: {:ok, [pos_integer()]} | {:error, String.t()}
+#   def generate(_coins, 0), do: {:ok, []}
+#   def generate(_coins, target) when target < 0, do: {:error, "cannot change"}
+
+#   def generate(coins, target) do
+#     table = CoinTable.new(target)
+#     for coin <- coins, amount <- coin..target//1, do: CoinTable.put(table, amount, coin)
+
+#     case CoinTable.get(table, target) do
+#       {:ok, coins} -> {:ok, coins}
+#       _ -> {:error, "cannot change"}
+#     end
+#   end
+# end
+
 defmodule Change do
   @moduledoc """
-    Determine the least number of coins to be given to the user such
-    that the sum of the coins' value would equal the correct amount of change.
-    It returns {:error, "cannot change"} if it is not possible to compute the
-    right amount of coins. Otherwise returns the tuple {:ok, list_of_coins}
-
-    ## Examples
-
-      iex> Change.generate([5, 10, 15], 3)
-      {:error, "cannot change"}
-
-      iex> Change.generate([1, 5, 10], 18)
-      {:ok, [1, 1, 1, 5, 10]}
-
+  Makes change using the smallest possible number of coins.
   """
-  @spec generate([integer()], integer()) :: {:ok, [integer()]} | {:error, String.t()}
-  def generate(_coins, 0), do: {:ok, []}
-  def generate(_coins, target) when target < 0, do: {:error, "cannot change"}
 
-  def generate(coins, target) do
-    1..target
-    |> Enum.reduce(%{0 => []}, &change_for(&1, &2, coins))
-    |> Map.get(target)
-    |> then(&(&1 && {:ok, &1})) ||
-      {:error, "cannot change"}
+  @doc """
+  Returns `{:ok, coins}` with the fewest coins summing to `target`,
+  or `{:error, "cannot change"}`.
+
+  `coins` must be sorted in ascending order; the result is then ascending too.
+  """
+  @spec generate([pos_integer()], integer()) :: {:ok, [pos_integer()]} | {:error, String.t()}
+  def generate(coins, value) do
+    fn -> least_coins(value, coins) end
+    |> Task.async()
+    |> Task.await()
+    |> case do
+      {_count, change} -> {:ok, change}
+      :no_solution -> {:error, "cannot change"}
+    end
   end
 
-  defp change_for(target, acc, coins) do
-    coins
-    |> Enum.filter(&Map.get(acc, target - &1))
-    |> Enum.map(&[&1 | Map.get(acc, target - &1)])
-    |> Enum.min_by(&length/1, fn -> nil end)
-    |> then(&Map.put(acc, target, &1))
+  defp least_coins(0, _coins), do: {0, []}
+
+  defp least_coins(value, coins) do
+    with nil <- Process.get(value) do
+      best =
+        for coin <- coins, coin <= value, reduce: :no_solution do
+          best -> better(best, coin, least_coins(value - coin, coins))
+        end
+
+      Process.put(value, best)
+      best
+    end
   end
+
+  defp better(best, _coin, :no_solution), do: best
+  defp better({count, _} = best, _coin, {rest_count, _}) when count <= rest_count + 1, do: best
+  defp better(_best, coin, {rest_count, rest}), do: {rest_count + 1, [coin | rest]}
 end
