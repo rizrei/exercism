@@ -94,31 +94,40 @@ defmodule Change do
   `coins` must be sorted in ascending order; the result is then ascending too.
   """
   @spec generate([pos_integer()], integer()) :: {:ok, [pos_integer()]} | {:error, String.t()}
-  def generate(coins, value) do
-    fn -> least_coins(value, coins) end
+  def generate(_coins, 0), do: {:ok, []}
+
+  def generate(coins, target) do
+    fn -> do_generate(coins, target) end
     |> Task.async()
     |> Task.await()
     |> case do
+      {0, []} -> {:error, "cannot change"}
       {_count, change} -> {:ok, change}
-      :no_solution -> {:error, "cannot change"}
     end
   end
 
-  defp least_coins(0, _coins), do: {0, []}
-
-  defp least_coins(value, coins) do
-    with nil <- Process.get(value) do
-      best =
-        for coin <- coins, coin <= value, reduce: :no_solution do
-          best -> better(best, coin, least_coins(value - coin, coins))
-        end
-
-      Process.put(value, best)
-      best
-    end
+  defp do_generate(coins, target) do
+    Process.get(target) ||
+      coins
+      |> try_coins(target, coins, {0, []})
+      |> tap(&Process.put(target, &1))
   end
 
-  defp better(best, _coin, :no_solution), do: best
-  defp better({count, _} = best, _coin, {rest_count, _}) when count <= rest_count + 1, do: best
-  defp better(_best, coin, {rest_count, rest}), do: {rest_count + 1, [coin | rest]}
+  defp try_coins([coin | _], coin, _coins, _best), do: {1, [coin]}
+
+  defp try_coins([coin | rest], target, coins, best) when coin < target do
+    best =
+      case {best, do_generate(coins, target - coin)} do
+        # the rest cannot be changed
+        {_, {0, []}} -> best
+        # the current best is not worse
+        {{count, _}, {rest_count, _}} when count > 0 and count <= rest_count + 1 -> best
+        # first or shorter solution
+        {_, {rest_count, change}} -> {rest_count + 1, [coin | change]}
+      end
+
+    try_coins(rest, target, coins, best)
+  end
+
+  defp try_coins(_rest, _target, _coins, best), do: best
 end
