@@ -11,14 +11,13 @@ defmodule IsbnVerifier do
       false
 
   """
+
   @spec isbn?(String.t()) :: boolean()
   def isbn?(isbn), do: do_isbn?(isbn, 10, 0)
 
-  def do_isbn?(<<c, rest::binary>>, n, sum) when c in ?0..?9,
-    do: do_isbn?(rest, n - 1, sum + n * (c - ?0))
-
-  def do_isbn?(<<c, rest::binary>>, n, sum) when c == ?-, do: do_isbn?(rest, n, sum)
-  def do_isbn?("X", _, sum), do: do_isbn?(<<>>, 0, sum + 10)
-  def do_isbn?(<<>>, 0, sum), do: Integer.mod(sum, 11) == 0
-  def do_isbn?(_, _, _), do: false
+  defp do_isbn?(<<>>, 0, sum), do: rem(sum, 11) == 0
+  defp do_isbn?(<<c, r::binary>>, n, s) when c in ?0..?9, do: do_isbn?(r, n - 1, s + n * (c - ?0))
+  defp do_isbn?("X", 1, sum), do: do_isbn?(<<>>, 0, sum + 10)
+  defp do_isbn?(<<?-, rest::binary>>, n, sum), do: do_isbn?(rest, n, sum)
+  defp do_isbn?(_, _, _), do: false
 end
