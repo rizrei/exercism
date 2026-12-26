@@ -15,6 +15,7 @@ defmodule IsbnVerifier do
   @spec isbn?(String.t()) :: boolean()
   def isbn?(isbn), do: do_isbn?(isbn, 10, 0)
 
+  defp do_isbn?(_, weight, _) when weight < 0, do: false
   defp do_isbn?(<<>>, 0, sum), do: rem(sum, 11) == 0
   defp do_isbn?(<<c, r::binary>>, n, s) when c in ?0..?9, do: do_isbn?(r, n - 1, s + n * (c - ?0))
   defp do_isbn?("X", 1, sum), do: do_isbn?(<<>>, 0, sum + 10)

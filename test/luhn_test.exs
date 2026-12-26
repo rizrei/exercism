@@ -1,5 +1,6 @@
 defmodule LuhnTest do
   use ExUnit.Case, async: true
+  doctest Luhn
 
   test "single digit strings can not be valid" do
     refute Luhn.valid?("1")

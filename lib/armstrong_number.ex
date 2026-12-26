@@ -5,8 +5,10 @@ defmodule ArmstrongNumber do
 
   @spec valid?(integer()) :: boolean()
   def valid?(number) do
-    digits = Integer.digits(number)
-    digits_count = Enum.count(digits)
-    number == Enum.reduce(digits, 0, fn n, acc -> acc + n ** digits_count end)
+    {digits, digits_count} = digits(number, {[], 0})
+    Enum.sum_by(digits, &Integer.pow(&1, digits_count)) == number
   end
+
+  defp digits(0, acc), do: acc
+  defp digits(int, {list, count}), do: digits(div(int, 10), {[rem(int, 10) | list], count + 1})
 end
