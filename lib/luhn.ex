@@ -7,7 +7,6 @@ defmodule Luhn do
   Returns `true` if `number` passes the Luhn check. Spaces are ignored.
 
   ## Examples
-
       iex> Luhn.valid?("4539 3195 0343 6467")
       true
 
@@ -57,9 +56,9 @@ end
 #   defp do_valid?(<<?\s, rest::binary>>, acc), do: do_valid?(rest, acc)
 #   defp do_valid?(_, _), do: false
 
-#   defp luhn?(list, double? \\ false, sum \\ 0)
-#   defp luhn?([], _, sum), do: rem(sum, 10) == 0
-#   defp luhn?([h | t], true, sum) when h > 4, do: luhn?(t, false, sum + h * 2 - 9)
-#   defp luhn?([h | t], true, sum), do: luhn?(t, false, sum + h * 2)
-#   defp luhn?([h | t], false, sum), do: luhn?(t, true, sum + h)
+#   defp luhn?(list, sum \\ 0)
+#   defp luhn?([], sum), do: rem(sum, 10) == 0
+#   defp luhn?([h], sum), do: rem(sum + h, 10) == 0
+#   defp luhn?([h1, h2 | t], sum) when h2 > 4, do: luhn?(t, sum + h1 + h2 * 2 - 9)
+#   defp luhn?([h1, h2 | t], sum), do: luhn?(t, sum + h1 + h2 * 2)
 # end

@@ -1,5 +1,5 @@
 test_fun = fn module, function_name, input ->
-  Enum.each(1..10000, fn _ -> apply(module, function_name, input) end)
+  Enum.each(1..10_000, fn _ -> apply(module, function_name, input) end)
 end
 
 Benchee.run(
