@@ -1,36 +1,41 @@
 defmodule FlowerField do
-  @doc """
-  Annotate empty spots next to flowers with the number of flowers next to them.
-  """
   @spec annotate([String.t()]) :: [String.t()]
-  def annotate(board) do
-    flowers_cells = flowers_cells(board)
+  def annotate([]), do: []
 
-    for {line, x} <- Enum.with_index(board) do
-      for {value, y} <- line |> String.graphemes() |> Enum.with_index(), into: "" do
-        cond do
-          value == "*" ->
-            "*"
+  def annotate([first | _] = board) do
+    blank = :binary.copy(" ", byte_size(first))
+    rows(blank, board, blank)
+  end
 
-          value == " " ->
-            count_adjacent_flowers({x, y}, flowers_cells)
-            |> then(&if &1 == 0, do: " ", else: to_string(&1))
-        end
+  defp rows(_up, [], _blank), do: []
+
+  defp rows(up, [row | rest], blank) do
+    down =
+      case rest do
+        [next | _] -> next
+        [] -> blank
       end
-    end
+
+    [line(up, row, down) | rows(row, rest, blank)]
   end
 
-  defp flowers_cells(matrix) do
-    for {row, x} <- Enum.with_index(matrix),
-        {"*", y} <- row |> String.graphemes() |> Enum.with_index(),
-        into: MapSet.new() do
-      {x, y}
-    end
+  defp line("", "", ""), do: ""
+
+  defp line(<<u, up::binary>>, <<cell, row::binary>>, <<d, down::binary>>),
+    do: scan(up, row, down, 0, flower(u) + flower(cell) + flower(d), cell, <<>>)
+
+  # left и mid: число цветов в столбце слева и в текущем (по трём строкам)
+  defp scan(<<u, up::binary>>, <<next, row::binary>>, <<d, down::binary>>, left, mid, cell, acc) do
+    right = flower(u) + flower(next) + flower(d)
+    scan(up, row, down, mid, right, next, put(acc, cell, left + mid + right))
   end
 
-  defp count_adjacent_flowers({x, y}, flowers_cells) do
-    for dx <- -1..1, dy <- -1..1, not (dx == 0 and dy == 0), reduce: 0 do
-      acc -> if MapSet.member?(flowers_cells, {x + dx, y + dy}), do: acc + 1, else: acc
-    end
-  end
+  defp scan("", "", "", left, mid, cell, acc), do: put(acc, cell, left + mid)
+
+  defp flower(?*), do: 1
+  defp flower(_), do: 0
+
+  defp put(acc, ?*, _), do: <<acc::binary, ?*>>
+  defp put(acc, ?\s, 0), do: <<acc::binary, ?\s>>
+  defp put(acc, ?\s, n), do: <<acc::binary, ?0 + n>>
 end
