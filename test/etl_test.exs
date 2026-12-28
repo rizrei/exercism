@@ -1,5 +1,6 @@
 defmodule ETLTest do
   use ExUnit.Case, async: true
+  doctest ETL
 
   test "single letter" do
     old = %{1 => ["A"]}

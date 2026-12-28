@@ -7,6 +7,7 @@ defmodule Exercism.MixProject do
       version: "0.1.0",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
+      elixirc_paths: elixirc_paths(Mix.env()),
       deps: deps()
     ]
   end
@@ -26,4 +27,7 @@ defmodule Exercism.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end
+
+  defp elixirc_paths(:dev), do: ["lib", "bench"]
+  defp elixirc_paths(_), do: ["lib"]
 end

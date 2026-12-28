@@ -13,18 +13,24 @@ defmodule SecretHandshake do
 
   10_000 = Reverse the order of the operations in the secret handshake
   """
+
   @spec commands(code :: integer) :: list(String.t())
-  def commands(code) when code not in 1..31, do: []
+  def commands(code) when code in 1..31, do: do_commands(code, 0, [])
+  def commands(_), do: []
 
-  def commands(code) do
-    code |> Integer.digits(2) |> Enum.reverse() |> Enum.with_index() |> do_commands([])
+  defp do_commands(0, _index, acc), do: Enum.reverse(acc)
+
+  defp do_commands(code, index, acc) do
+    new_acc =
+      case {rem(code, 2), index} do
+        {1, 0} -> ["wink" | acc]
+        {1, 1} -> ["double blink" | acc]
+        {1, 2} -> ["close your eyes" | acc]
+        {1, 3} -> ["jump" | acc]
+        {1, 4} -> Enum.reverse(acc)
+        _ -> acc
+      end
+
+    do_commands(div(code, 2), index + 1, new_acc)
   end
-
-  defp do_commands([], result), do: Enum.reverse(result)
-  defp do_commands([{1, 0} | t], result), do: do_commands(t, ["wink" | result])
-  defp do_commands([{1, 1} | t], result), do: do_commands(t, ["double blink" | result])
-  defp do_commands([{1, 2} | t], result), do: do_commands(t, ["close your eyes" | result])
-  defp do_commands([{1, 3} | t], result), do: do_commands(t, ["jump" | result])
-  defp do_commands([{1, 4} | t], result), do: do_commands(t, Enum.reverse(result))
-  defp do_commands([{0, _} | t], result), do: do_commands(t, result)
 end
