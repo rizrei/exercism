@@ -1,39 +1,42 @@
 defmodule OcrNumbers do
-  @digits %{
-    {" _ ", "| |", "|_|", "   "} => "0",
-    {"   ", "  |", "  |", "   "} => "1",
-    {" _ ", " _|", "|_ ", "   "} => "2",
-    {" _ ", " _|", " _|", "   "} => "3",
-    {"   ", "|_|", "  |", "   "} => "4",
-    {" _ ", "|_ ", " _|", "   "} => "5",
-    {" _ ", "|_ ", "|_|", "   "} => "6",
-    {" _ ", "  |", "  |", "   "} => "7",
-    {" _ ", "|_|", "|_|", "   "} => "8",
-    {" _ ", "|_|", " _|", "   "} => "9"
-  }
-
   @spec convert([String.t()]) :: {:ok, String.t()} | {:error, String.t()}
-  def convert(input) when rem(length(input), 4) != 0 do
-    {:error, "invalid line count"}
+  def convert(input), do: do_convert(input, "")
+
+  defp do_convert([], acc), do: {:ok, acc}
+
+  defp do_convert([r1, r2, r3, r4 | t], acc) do
+    with {:ok, row} <- row(r1, r2, r3, r4) do
+      separator = if acc == "", do: "", else: ","
+      do_convert(t, acc <> separator <> row)
+    end
   end
 
-  def convert([first | _]) when first |> byte_size() |> rem(3) != 0 do
-    {:error, "invalid column count"}
+  defp do_convert(_, _), do: {:error, "invalid line count"}
+
+  defp row(r1, r2, r3, r4, acc \\ "")
+  defp row("", "", "", "", acc), do: {:ok, acc}
+
+  defp row(
+         <<chunk1::binary-size(3), rest1::binary>>,
+         <<chunk2::binary-size(3), rest2::binary>>,
+         <<chunk3::binary-size(3), rest3::binary>>,
+         <<chunk4::binary-size(3), rest4::binary>>,
+         acc
+       ) do
+    row(rest1, rest2, rest3, rest4, acc <> digit(chunk1, chunk2, chunk3, chunk4))
   end
 
-  def convert(input) do
-    input
-    |> Enum.chunk_every(4)
-    |> Enum.map_join(",", fn line ->
-      line
-      |> Enum.map(&chunk_line/1)
-      |> Enum.zip()
-      |> Enum.map_join(&to_digit/1)
-    end)
-    |> then(&{:ok, &1})
-  end
+  defp row(_, _, _, _, _), do: {:error, "invalid column count"}
 
-  defp chunk_line(line), do: for(<<chunk::binary-size(3) <- line>>, do: chunk)
-
-  defp to_digit(tuple), do: Map.get(@digits, tuple, "?")
+  defp digit(" _ ", "| |", "|_|", "   "), do: "0"
+  defp digit("   ", "  |", "  |", "   "), do: "1"
+  defp digit(" _ ", " _|", "|_ ", "   "), do: "2"
+  defp digit(" _ ", " _|", " _|", "   "), do: "3"
+  defp digit("   ", "|_|", "  |", "   "), do: "4"
+  defp digit(" _ ", "|_ ", " _|", "   "), do: "5"
+  defp digit(" _ ", "|_ ", "|_|", "   "), do: "6"
+  defp digit(" _ ", "  |", "  |", "   "), do: "7"
+  defp digit(" _ ", "|_|", "|_|", "   "), do: "8"
+  defp digit(" _ ", "|_|", " _|", "   "), do: "9"
+  defp digit(_, _, _, _), do: "?"
 end
