@@ -1,5 +1,6 @@
 defmodule HammingTest do
   use ExUnit.Case, async: true
+  doctest Hamming
 
   test "empty strands" do
     assert Hamming.hamming_distance(~c"", ~c"") == {:ok, 0}

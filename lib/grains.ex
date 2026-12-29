@@ -15,5 +15,7 @@ defmodule Grains do
   """
   @spec total :: {:ok, pos_integer()}
   def total(), do: {:ok, Enum.sum_by(1..64, &do_square/1)}
+
+  @compile {:inline, do_square: 1}
   defp do_square(number), do: 2 ** (number - 1)
 end

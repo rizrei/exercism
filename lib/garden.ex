@@ -22,25 +22,26 @@ defmodule Garden do
     :kincaid,
     :larry
   ]
-  @plants %{"C" => :clover, "G" => :grass, "R" => :radishes, "V" => :violets}
 
-  @spec info(String.t(), [atom()]) :: map()
+  @spec info(String.t()) :: %{atom() => tuple()}
   def info(info_string, student_names \\ @student_names) do
-    plants =
-      info_string
-      |> String.split("\n")
-      |> Enum.map(&cups_mappeer/1)
-      |> Enum.zip()
-      |> Enum.map(fn {x, y} -> List.to_tuple(x ++ y) end)
-
-    student_names
-    |> Enum.sort()
-    |> Enum.with_index()
-    |> Enum.map(fn {name, index} -> {name, Enum.at(plants, index, {})} end)
-    |> Map.new()
+    [top, bottom] = String.split(info_string, "\n")
+    do_info(Enum.sort(student_names), top, bottom, %{})
   end
 
-  def cups_mappeer(cup) do
-    cup |> String.graphemes() |> Enum.map(&Map.get(@plants, &1)) |> Enum.chunk_every(2)
+  defp do_info([], _top, _bottom, acc), do: acc
+
+  defp do_info([name | names], <<a, b, top::binary>>, <<c, d, bottom::binary>>, acc) do
+    new_acc = Map.put(acc, name, {plant(a), plant(b), plant(c), plant(d)})
+    do_info(names, top, bottom, new_acc)
   end
+
+  defp do_info([name | names], top, bottom, acc),
+    do: do_info(names, top, bottom, Map.put(acc, name, {}))
+
+  defp plant(?C), do: :clover
+  defp plant(?G), do: :grass
+  defp plant(?R), do: :radishes
+  defp plant(?V), do: :violets
+  defp plant(_), do: nil
 end

@@ -3,9 +3,8 @@ defmodule Hamming do
   Returns number of differences between two strands of DNA, known as the Hamming Distance.
 
   ## Examples
-
-  iex> Hamming.hamming_distance('AAGTCATA', 'TAGCGATC')
-  {:ok, 4}
+      iex> Hamming.hamming_distance(~c"AAGTCATA", ~c"TAGCGATC")
+      {:ok, 4}
   """
   @spec hamming_distance(strand1 :: [char()], strand2 :: [char()]) ::
           {:ok, non_neg_integer()} | {:error, String.t()}
