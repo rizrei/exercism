@@ -7,6 +7,8 @@ defmodule Isogram do
 
   defguardp is_latin(char) when char in ?a..?z or char in ?A..?Z
 
+  @shift ?a - ?A
+
   @doc """
   Returns `true` if no ASCII letter occurs more than once (case-insensitive).
   All other characters are ignored.
@@ -23,10 +25,13 @@ defmodule Isogram do
   defp do_isogram?(<<>>, _mask), do: true
 
   defp do_isogram?(<<char, rest::binary>>, mask) when is_latin(char) do
-    bit = 1 <<< ((char ||| 32) - ?a)
+    bit = 1 <<< ((char ||| @shift) - ?a)
 
-    (mask &&& bit) == 0 and do_isogram?(rest, mask ||| bit)
+    clear_bit?(mask, bit) and do_isogram?(rest, mask ||| bit)
   end
 
   defp do_isogram?(<<_, rest::binary>>, mask), do: do_isogram?(rest, mask)
+
+  @compile {:inline, clear_bit?: 2}
+  defp clear_bit?(mask, bit), do: (mask &&& bit) == 0
 end

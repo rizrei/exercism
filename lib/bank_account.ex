@@ -28,10 +28,7 @@ defmodule BankAccount do
     def withdraw(%{state: :closed}, _), do: {:error, :account_closed}
     def withdraw(_, amount) when not is_integer(amount), do: {:error, :invalid_amount}
     def withdraw(_, amount) when amount <= 0, do: {:error, :amount_must_be_positive}
-
-    def withdraw(%{balance: balance}, amount) when amount > balance,
-      do: {:error, :not_enough_balance}
-
+    def withdraw(%{balance: b}, amount) when amount > b, do: {:error, :not_enough_balance}
     def withdraw(%{balance: balance} = a, amount), do: {:ok, %{a | balance: balance - amount}}
   end
 

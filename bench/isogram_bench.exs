@@ -69,21 +69,108 @@ defmodule Isogram.V5 do
   defp has_repeated_letters(<<>>, _seen_letters), do: false
 end
 
+defmodule Isogram.V6 do
+  @doc """
+  Determines if a word or sentence is an isogram
+  """
+  @spec isogram?(String.t()) :: boolean
+  def isogram?(sentence) when is_binary(sentence), do: not has_repeated_letters(sentence)
+
+  defp has_repeated_letters(sentence, seen \\ %{})
+  defp has_repeated_letters(<<l, sentence::binary>>, seen) when l in ?a..?z do
+    case seen do
+      %{^l => true} -> true
+      _ -> has_repeated_letters(sentence, Map.put(seen, l, true))
+    end
+  end
+  defp has_repeated_letters(<<u, sentence::binary>>, seen) when u in ?A..?Z do
+    l = u + 32
+    case seen do
+      %{^l => true} -> true
+      _ -> has_repeated_letters(sentence, Map.put(seen, l, true))
+    end
+  end
+
+  defp has_repeated_letters(<<_, sentence::binary>>, seen), do: has_repeated_letters(sentence, seen)
+  defp has_repeated_letters(<<>>, _seen), do: false
+end
+
+defmodule Isogram.V7 do
+  @spec isogram?(String.t()) :: boolean
+  def isogram?(sentence),
+    do:
+      for(
+        <<char <- String.downcase(sentence)>>,
+        char in ?a..?z,
+        do: char
+      )
+      |> then(&(&1 == Enum.uniq(&1)))
+end
+
+defmodule Isogram.V8 do
+  @spec isogram?(String.t()) :: boolean()
+  def isogram?(sentence) do
+    {_, isogram?} =
+      sentence
+      |> Stream.unfold(&next_char/1)
+      |> Enum.reduce_while({[], true}, &isogram/2)
+
+    isogram?
+  end
+
+  @compile {:inline, next_char: 1}
+  defp next_char(<<char, rest::binary>>) when char in ?a..?z, do: {char, rest}
+  defp next_char(<<char, rest::binary>>) when char in ?A..?Z, do: {char + 32, rest}
+  defp next_char(<<_, rest::binary>>), do: next_char(rest)
+  defp next_char(<<>>), do: nil
+
+  @compile {:inline, isogram: 2}
+  defp isogram(char, {list, isogram?}) do
+    if char in list, do: {:halt, {list, false}}, else: {:cont, {[char | list], isogram?}}
+  end
+end
+
+defmodule Isogram.V9 do
+  @spec isogram?(String.t()) :: boolean()
+  def isogram?(sentence) do
+    {_, isogram?} =
+      sentence
+      |> String.downcase()
+      |> String.to_charlist()
+      |> Enum.reduce_while({[], true}, &isogram/2)
+
+    isogram?
+  end
+
+  @compile {:inline, isogram: 2}
+  defp isogram(char, {list, isogram?}) when char in ?a..?z do
+    if char in list, do: {:halt, {list, false}}, else: {:cont, {[char | list], isogram?}}
+  end
+
+  defp isogram(_char, acc), do: {:cont, acc}
+end
+
+
 
 test_fun = fn m, f, args -> Enum.each(1..10_000, fn _ -> apply(m, f, args) end) end
 # test_fun = fn m, f, args -> apply(m, f, args) end
 
 tests = %{
-  "Acronym bit mask" => fn input -> test_fun.(Isogram, :isogram?, input) end,
-  "Acronym regex" => fn input -> test_fun.(Isogram.V2, :isogram?, input) end,
-    "Acronym mapset" => fn input -> test_fun.(Isogram.V3, :isogram?, input) end,
-    "Acronym list" => fn input -> test_fun.(Isogram.V4, :isogram?, input) end,
-    "Acronym meta" => fn input -> test_fun.(Isogram.V5, :isogram?, input) end,
+  "Isogram bit mask" => fn input -> test_fun.(Isogram, :isogram?, input) end,
+  # "Isogram regex" => fn input -> test_fun.(Isogram.V2, :isogram?, input) end,
+    # "Isogram mapset" => fn input -> test_fun.(Isogram.V3, :isogram?, input) end,
+    "Isogram map" => fn input -> test_fun.(Isogram.V6, :isogram?, input) end,
+    "Isogram list" => fn input -> test_fun.(Isogram.V4, :isogram?, input) end,
+    # "Isogram meta" => fn input -> test_fun.(Isogram.V5, :isogram?, input) end,
+    "Isogram String.downcase + for + Enum.uniq" => fn input -> test_fun.(Isogram.V7, :isogram?, input) end,
+    "Isogram Stream pipeline" => fn input -> test_fun.(Isogram.V8, :isogram?, input) end,
+    "Isogram Enum pipeline" => fn input -> test_fun.(Isogram.V9, :isogram?, input) end,
 }
 
 
 inputs = %{
-  "case1" => ["subdermatoglyphic"],
+  # "subdermatoglyphic" => ["subdermatoglyphic"],
+  "thumbscrew-japingly" => ["thumbscrew-japingly"],
 }
 
 Benchee.run(

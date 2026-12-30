@@ -24,11 +24,12 @@ defmodule BinarySearch do
 
   defp do_search(numbers, key, low, high) do
     mid = div(low + high, 2)
+    mid_index = elem(numbers, mid)
 
-    case elem(numbers, mid) do
-      value when value < key -> do_search(numbers, key, mid + 1, high)
-      value when value > key -> do_search(numbers, key, low, mid - 1)
-      _equal -> {:ok, mid}
+    cond do
+      mid_index < key -> do_search(numbers, key, mid + 1, high)
+      mid_index > key -> do_search(numbers, key, low, mid - 1)
+      true -> {:ok, mid}
     end
   end
 end
